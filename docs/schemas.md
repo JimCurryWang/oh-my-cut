@@ -53,6 +53,43 @@
 - 精修後讀回的時間軸（`work/refine/cut.edited.json`）另有 `unparsed`（沒有進 cut.json 的元素：標題、轉場、變速，或成片裡認不出來的畫面）與 `origin`（被切開的片段原本的 id；切開的第二段 id 是 `s3#2`）。
 - 從成片還原（`reconform.py`）的片段另有：`via`（`sound`／`picture`，靠哪一種比對找到）、`confidence`（0–1）、`gain_unknown`（音量量不到，diff 不比較音量）；音樂另有 `edges_approx`（只確認還在，頭尾不準，diff 不比較修剪）。新出現的片段 id 是 `rs1…`、`ro1…`、`ra1…`。
 
+## bins.json（`video_editor/<episode>/work/bins.json`）
+
+`/sort` 的紀錄：每支素材屬於哪個 bin、是不是廢片。**素材本身不會被搬移或改名。** 由 `scripts/bins.py` 讀寫，`work/bins.md` 是它渲染出來的版本。
+
+```json
+{
+  "version": 1,
+  "layout": "location/type",
+  "clips": {
+    "IMG_0012": {
+      "src": "raw_footage/day1/IMG_0012.MOV",
+      "captured": "2026-11-03T09:41:22", "captured_src": "creationdate",
+      "gps": [35.017, 135.6713],
+      "location": "嵐山竹林", "type": "B-roll", "by": "claude",
+      "unsure": "地點是從前後素材推測的"
+    },
+    "IMG_0014": {
+      "src": "raw_footage/day1/IMG_0014.MOV",
+      "captured": "2026-11-03T09:44:10", "captured_src": "creationdate",
+      "location": "嵐山竹林", "type": "B-roll", "by": "user",
+      "reject": "誤拍：整支對著地板"
+    }
+  }
+}
+```
+
+- key 是索引名稱（`work/index/<名稱>/`，也就是檔名去掉副檔名）。紀錄認檔名：我把 `raw_footage/` 的子資料夾重新整理過，下次執行時 `src` 會自動更新，分類保留。
+- `src`：原始路徑，相對於 episode 資料夾，和 cut.json 的 `src` 相同。
+- bin 是虛擬子資料夾。`layout` 決定兩層的順序：`location/type`（`嵐山竹林/B-roll`）或 `type/location`。
+- `location`：自由命名，不能含 `/`。`type`：`口白`／`B-roll`／`空景`／`縮時`／`空拍`／`環境音`。
+- `reject`：有這個欄位就是疑似廢片，內容是原因。廢片預設不進大綱與粗剪；`bins.py set <EP> <clip> --keep` 救回。
+- `unsure`：Claude 沒把握的地方。`by`：`claude`（提案）或 `user`（我指定的，重新分類時不會被覆蓋）。
+- `captured`：拍攝時間，照檔案裡寫的時鐘讀數，不換算時區。`captured_src` 是 `mtime` 時表示檔案沒有拍攝時間、用的是修改時間。`gps` 有才寫。
+- 沒有 `location`／`type` 也沒有 `reject` 的素材是「未分類」。
+
+`work/sort/sort_edits.jsonl`：`bins.py set`／`rename` 每次變動附加一行（前後狀態、`by`、`why`），`decide.py report` 會統計我修正了 Claude 的哪些分類。`work/sort/` 裡的 `digest.md`、`batch.json`、`proposal.json` 是 `/sort` 過程中的暫存檔。
+
 ## style.json（`taste/<style>/profile/style.json`）
 
 `style.stats.json` 是腳本量出來的數字；`style.json` 是 skill 讀的最終版本，數字可以被我修正。

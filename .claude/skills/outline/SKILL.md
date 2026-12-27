@@ -10,10 +10,12 @@ argument-hint: "[episode]"
 
 ## 先讀（只讀這些）
 
-- `EP/work/footage_map.md`
+- `EP/work/bins.md`（跑過 `/sort` 才有）；沒有才讀 `EP/work/footage_map.md`
 - `EP/STATE.md`、`EP/episode.json`
 - `taste/<style>/profile/style.md` 的「結構」與「節奏」，以及 `style.json` 的 `video_length_s`、`structure`
 - `taste/_me/preferences.md`
+
+讀的是 `bins.md` 時：「疑似廢片」區的素材不列入覆蓋表和提案，除非使用者指名；「未分類」區有素材就先提醒使用者跑 `/sort`。地點的分組是現成的段落候選，但段落照故事切，不必一個地點一段。
 
 需要某支素材的細節時讀它的 `summary.md`。需要確切台詞時，請一個 subagent 去逐字稿裡找並只回報那幾句和時間，不要把逐字稿讀進主對話。
 

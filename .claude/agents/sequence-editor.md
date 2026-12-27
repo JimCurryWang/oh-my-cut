@@ -13,8 +13,8 @@ model: inherit
 
 ## 步驟
 
-1. 讀 `EP/episode.json`（`fps`、`size`）和 `EP/work/footage_map.md`。
-2. 對 outline 列出的素材，以及 footage_map 裡看起來相關的素材，讀它們的 `EP/work/index/<clip>/summary.md`。
+1. 讀 `EP/episode.json`（`fps`、`size`）和 `EP/work/bins.md`（依地點與類型分好組的素材表；沒有才讀 `EP/work/footage_map.md`）。
+2. 對 outline 列出的素材，以及素材表裡看起來相關的素材（同一個地點的 B-roll 和空景優先），讀它們的 `EP/work/index/<clip>/summary.md`。
 3. 要用到口白的素材才讀 `transcript.txt`。切點需要精確到字時，從 `transcript.json` 取該字的 `start`／`end`（用 grep 或一小段 python 取那幾個字，不要整份讀）。
 4. 要確認畫面時看 `sheet_*.jpg`，或抽格：
    `ffmpeg -v error -ss <秒> -t 3 -i EP/work/proxies/<clip>.mp4 -vf "fps=4,scale=320:-2,tile=6x2" -frames:v 1 /tmp/x.jpg`
@@ -31,6 +31,7 @@ model: inherit
 - 同一個景別的兩段口白直接相接會跳，中間蓋 B-roll，或挑不同景別的素材。
 - 長度以 outline 的目標為準，可以差 ±15%。超過時先拿掉重複的意思，不要把每段都剪短一點。
 - 每個片段都填 `role` 和 `note`（note 寫這段的內容，例如「抵達車站第一句」）。
+- `bins.md`「疑似廢片」區的素材不用，除非 outline 指名。`src` 照素材表的「原始路徑」填。
 - 只用 `raw_footage/` 的素材。`references/` 和 `taste/` 的東西不可以進 cut.json。
 - 音樂不在這一步決定。
 

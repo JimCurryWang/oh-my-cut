@@ -23,6 +23,7 @@ claude              # 在這個資料夾啟動 Claude Code
 | `/new-episode 2026-11-kyoto` | 建資料夾，選 style 和大綱模式 |
 | （把素材放進 `raw_footage/`） | |
 | `/index` | 素材 → 逐字稿、縮圖、摘要 |
+| `/sort` | 依地點與類型（口白／B-roll／空景…）分組、標出疑似廢片；只寫紀錄檔，不搬移素材 |
 | `/outline` | 大綱，拆成數個大 cut |
 | `/cut 01-hook` … | 逐段粗剪、看預覽、對話微調（每段之間 `/clear`） |
 | `/assemble` | 接成完整時間軸 |
@@ -35,7 +36,7 @@ claude              # 在這個資料夾啟動 Claude Code
 ```
 CLAUDE.md            Claude 每次都會讀的核心規則
 .claude/skills/      上表的每個指令
-.claude/agents/      四個 subagent：索引、風格分析、初稿、品管
+.claude/agents/      五個 subagent：索引、分類、風格分析、初稿、品管
 scripts/             確定性的工作都在這裡（Claude 呼叫，你也可以直接用）
 docs/schemas.md      cut.json 等檔案格式
 brand/               你的品牌：字體、顏色、logo、音樂、專有名詞表
@@ -50,6 +51,7 @@ video_editor/<ep>/   每一集：raw_footage、references、exports、work（整
 |---|---|
 | `preflight.sh` | 分層檢查工具、印出檢查表（不安裝） |
 | `index_clip.py` | 單支素材 → proxy、逐字稿、切點、縮圖 |
+| `bins.py` | 素材分類紀錄（`bins.json`／`bins.md`）：套用分類、改地點／類型、標記或救回廢片，自動記錄每次修改 |
 | `render_cut.py` | `cut.json` → 預覽（預設）或成片（`--final`） |
 | `cut_edit.py` | 逐格修改、增刪換片段（`trim`/`set`/`add`/`replace`…），自動記錄每次修改 |
 | `assemble.py` | 各段 → 完整時間軸 |

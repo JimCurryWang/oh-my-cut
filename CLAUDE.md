@@ -30,19 +30,20 @@
 | 1 | `/taste-profile <style>` | `taste/<style>/profile/style.md`、`style.json`（快取） |
 | 2 | `/new-episode <name>` | `video_editor/<name>/` 骨架，選 style 與大綱模式 |
 | 3 | `/index` | `work/index/`、`work/footage_map.md` |
-| 4 | `/outline` | `work/outline.md`（模式 A：我給故事；模式 B：你提案） |
-| 5 | `/cut <sequence>` | `work/sequences/<seq>/cut.json`，每個大 cut 獨立粗剪到約 80% |
-| 6 | `/assemble` | `work/timeline/cut.json` |
-| 7 | `/refine export` → 我在剪輯軟體精修 → `/refine import` | 鎖定時間軸，並把我的改動變成學習證據 |
-| 8 | `/finish` | 字幕、動態圖卡、成片 |
-| 9 | `/learn` | 更新 `taste/_me/preferences.md` |
+| 4 | `/sort` | `work/bins.json`、`work/bins.md`：素材依地點與類型分組、標出疑似廢片（只記錄，不搬移） |
+| 5 | `/outline` | `work/outline.md`（模式 A：我給故事；模式 B：你提案） |
+| 6 | `/cut <sequence>` | `work/sequences/<seq>/cut.json`，每個大 cut 獨立粗剪到約 80% |
+| 7 | `/assemble` | `work/timeline/cut.json` |
+| 8 | `/refine export` → 我在剪輯軟體精修 → `/refine import` | 鎖定時間軸，並把我的改動變成學習證據 |
+| 9 | `/finish` | 字幕、動態圖卡、成片 |
+| 10 | `/learn` | 更新 `taste/_me/preferences.md` |
 
-第 7 步可跳過：我說「直接鎖定」就以目前時間軸為準。任何階段我都可以用對話微調。
+第 4 步可跳過：素材很少時直接 `/outline`。第 8 步可跳過：我說「直接鎖定」就以目前時間軸為準。任何階段我都可以用對話微調。
 
 ## Context 紀律
 
-- 主對話只讀摘要：`footage_map.md`、`outline.md` 裡當前段落、`style.md`、`preferences.md`、各種 `STATE.md`。
-- 逐字稿全文、縮圖、參考影片分析交給 subagent（`footage-indexer`、`style-profiler`、`sequence-editor`、`qc-reviewer`），它們把結論寫進檔案，只回報幾行。
+- 主對話只讀摘要：`footage_map.md`（跑過 `/sort` 後改讀 `bins.md`）、`outline.md` 裡當前段落、`style.md`、`preferences.md`、各種 `STATE.md`。
+- 逐字稿全文、縮圖、參考影片分析交給 subagent（`footage-indexer`、`footage-sorter`、`style-profiler`、`sequence-editor`、`qc-reviewer`），它們把結論寫進檔案，只回報幾行。
 - 一次只處理一個 sequence。完成後更新該段的 `STATE.md`，並建議我 `/clear` 再開下一段。
 - 狀態都在檔案裡，任何時候中斷都能從 `STATE.md` 接續。
 
@@ -50,6 +51,7 @@
 
 - 路徑：`cut.json` 的 `src` 相對於 episode 資料夾（`video_editor/<episode>/`）。
 - 剪輯軟體：我目前用**剪映**。每一集在 `episode.json` 的 `editor` 記錄（`jianying`／`fcp`／`other`），`/refine` 依它分支：剪映是產生草稿、從匯出的成片還原我的改動；Final Cut 是 FCPXML 往返。
+- 素材分類：`work/bins.json` 是紀錄，一個 bin 是虛擬子資料夾（預設 `<地點>/<類型>`），底下的素材保留原本的路徑與檔名。改分類一律用 `scripts/bins.py`，不要手改，也不要為了分類去動 `raw_footage/`。
 - 時間：`cut.json` 用秒；我和你溝通用「格」（frame）或秒都可以。格數換算交給腳本。
 - id：spine 片段 `s1, s2…`，疊在上面的畫面 `o1…`，音樂音效 `m1…`。組合後會加上段落前綴（`02-arrival/s3`）。
 - 預覽畫面左上角燒有片段 id、右上角有時間碼，我會用這些指給你看。

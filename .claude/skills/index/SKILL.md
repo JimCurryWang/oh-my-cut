@@ -39,6 +39,8 @@ episode 取 `$0`；沒給就用 `video_editor/` 裡最近修改的那一個，�
 python3 scripts/index_clip.py --build-map EP/work/index -o EP/work/footage_map.md
 ```
 
+這一集已經分類過（`EP/work/bins.json` 存在）的話，再執行 `python3 scripts/bins.py render EP`：新素材會出現在 `bins.md` 的「未分類」區。
+
 ## 5. 決定時間軸規格
 
 讀各素材 `index.json` 的 `meta`（只讀 `fps`、`width`、`height`，可以用一行 python 彙整，不要整份讀進來）。取有口白的素材中最常見的影格率與尺寸，寫入 `episode.json` 的 `fps` 與 `size`。有多種影格率時告訴使用者你選了哪一個、哪些素材會被轉換。
@@ -47,6 +49,6 @@ python3 scripts/index_clip.py --build-map EP/work/index -o EP/work/footage_map.m
 
 - 素材數、總長度、有口白的支數
 - 警告：HDR 素材（預覽顏色會偏灰，調色以剪輯軟體為準）、沒有聲音的檔案、索引失敗的檔案
-- 下一步：`/outline`
+- 下一步：`/sort`（依地點與類型分組、標出疑似廢片）。素材很少、使用者不想分類時可以直接 `/outline`
 
 `STATE.md` 的階段改為「已索引」。

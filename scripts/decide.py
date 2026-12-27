@@ -13,6 +13,7 @@ numbers into rules (and only you approve a rule).
           video_editor/*/work/**/edits.jsonl              chat micro-adjustments (cut_edit.py)
           video_editor/*/work/refine/diff*.json           what you changed in your editor
           video_editor/*/work/fcp/diff*.json              (older episodes)
+          video_editor/*/work/sort/sort_edits.jsonl       what you changed in /sort (bins.py)
         prints counts per rule key and trim habits; keys seen >= 3 times in >= 2
         sequences are flagged as rule candidates.
 """
@@ -121,6 +122,32 @@ def do_report(a):
                 print("    你在剪輯軟體另外加了／我認不出來的：" + "、".join(f"{k}×{v}" for k, v in un.items()))
     if not found:
         print("- 尚無（跑過 /refine import 之後才會有）")
+
+    # only corrections of Claude's sorting count; the user revising their own choice doesn't
+    fixes = []
+    for ep in eps:
+        fixes += [e for e in read_jsonl(ep / "work" / "sort" / "sort_edits.jsonl")
+                  if e.get("op") == "set" and e.get("by") == "user"
+                  and (e.get("before") or {}).get("by") == "claude"]
+    print(f"\n## 素材分類修正（/sort）：{len(fixes)} 次")
+    rescued = [e for e in fixes if e["before"].get("reject") and not e["after"].get("reject")]
+    dropped = [e for e in fixes if not e["before"].get("reject") and e["after"].get("reject")]
+    if rescued:
+        print(f"- 我標成廢片、你救回來 {len(rescued)} 支（我的原因 → 你的理由）：")
+        for e in rescued[-10:]:
+            print(f"    · {e['before']['reject']} → {e.get('why') or '（沒說）'}")
+    if dropped:
+        print(f"- 我留著、你丟掉 {len(dropped)} 支：")
+        for e in dropped[-10:]:
+            print(f"    · [{e['before'].get('type')}] {e['after']['reject']}")
+    for field, label in (("type", "類型"), ("location", "地點")):
+        pairs = defaultdict(int)
+        for e in fixes:
+            if e["before"].get(field) and e["before"].get(field) != e["after"].get(field):
+                pairs[f"{e['before'][field]}→{e['after'][field]}"] += 1
+        if pairs:
+            print(f"- 改{label}：" + "、".join(f"{k} ×{v}" for k, v in
+                                             sorted(pairs.items(), key=lambda kv: -kv[1])))
     print("\n規則門檻：同一個 key 的同一選擇 ≥ 3 次、且出現在 ≥ 2 個段落，才提議寫進 preferences.md。")
 
 
